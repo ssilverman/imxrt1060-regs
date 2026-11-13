@@ -915,9 +915,9 @@ constexpr CCM_Reg<&CCM_Layout::CMEOR, 1,  5> MOD_EN_OV_GPT;        // Overide cl
 
 // Clock gating values
 namespace CCGR {
-constexpr uint32_t kOff      = 0x00;
-constexpr uint32_t kRunOnly  = 0x01;
-constexpr uint32_t kOn       = 0x03;
+constexpr uint32_t kOff     = 0x00;
+constexpr uint32_t kRunOnly = 0x01;
+constexpr uint32_t kOn      = 0x03;
 }  // namespace CCGR
 
 }  // namespace CCM
