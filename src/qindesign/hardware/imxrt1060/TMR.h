@@ -72,6 +72,27 @@ namespace TMR4 {
 constexpr regs::RegGroup<TMR_Layout, kTMR_size, kTMR4_base> group;
 }  // namespace TMR4
 
+namespace detail {
+// Returns a mask containing the W0C bits.
+//
+// There's a race condition where a flag could be raised between read and
+// write-back. This pre-sets all the W0C status bits to 1 so that clearing the
+// flag being addressed doesn't also clear the other flags.
+template <auto Member>
+constexpr uint16_t tmrW0CMask() {
+  if constexpr (Member == &TMR_Layout::CHANNEL_Layout::SCTRL) {
+    return (1u << 15) |  // TCF
+           (1u << 13) |  // TOF
+           (1u << 11);   // EIF
+  } else if constexpr (Member == &TMR_Layout::CHANNEL_Layout::CSCTRL) {
+    return (1u << 5) |  // TCF2
+           (1u << 4);   // TCF1
+  } else {
+    return 0;
+  }
+}
+}  // namespace detail
+
 namespace TMR1 {
 
 template <size_t Index,
@@ -85,7 +106,9 @@ template <size_t Index, auto Member, size_t Bits, unsigned int Shift,
           auto AssignMask = regs::shiftedMask16<Bits, Shift>()>
 using CHANNEL_Reg =
     regs::Reg16<ChannelBase<Index>(), TMR_Layout::CHANNEL_Layout, Member, 0,
-                Bits, Shift, AssignMask>;
+                Bits, Shift, AssignMask,
+                detail::tmrW0CMask<Member>() &
+                    ~regs::shiftedMask16<Bits, Shift>()>;
 
 namespace CHANNEL {
 
@@ -441,7 +464,9 @@ template <size_t Index, auto Member, size_t Bits, unsigned int Shift,
           auto AssignMask = regs::shiftedMask16<Bits, Shift>()>
 using CHANNEL_Reg =
     regs::Reg16<ChannelBase<Index>(), TMR_Layout::CHANNEL_Layout, Member, 0,
-                Bits, Shift, AssignMask>;
+                Bits, Shift, AssignMask,
+                detail::tmrW0CMask<Member>() &
+                    ~regs::shiftedMask16<Bits, Shift>()>;
 
 namespace CHANNEL {
 
@@ -710,7 +735,9 @@ template <size_t Index, auto Member, size_t Bits, unsigned int Shift,
           auto AssignMask = regs::shiftedMask16<Bits, Shift>()>
 using CHANNEL_Reg =
     regs::Reg16<ChannelBase<Index>(), TMR_Layout::CHANNEL_Layout, Member, 0,
-                Bits, Shift, AssignMask>;
+                Bits, Shift, AssignMask,
+                detail::tmrW0CMask<Member>() &
+                    ~regs::shiftedMask16<Bits, Shift>()>;
 
 namespace CHANNEL {
 
@@ -979,7 +1006,9 @@ template <size_t Index, auto Member, size_t Bits, unsigned int Shift,
           auto AssignMask = regs::shiftedMask16<Bits, Shift>()>
 using CHANNEL_Reg =
     regs::Reg16<ChannelBase<Index>(), TMR_Layout::CHANNEL_Layout, Member, 0,
-                Bits, Shift, AssignMask>;
+                Bits, Shift, AssignMask,
+                detail::tmrW0CMask<Member>() &
+                    ~regs::shiftedMask16<Bits, Shift>()>;
 
 namespace CHANNEL {
 
