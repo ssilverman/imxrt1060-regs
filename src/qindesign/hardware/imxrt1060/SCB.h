@@ -179,14 +179,14 @@ constexpr SCB_Reg<&SCB_Layout::AIRCR, 1, 0, kWO, kVECTKEY, true> VECTRESET;
 inline void systemReset() {
   // Ensure all outstanding memory accesses including buffered writes are
   // completed before reset
-  asm volatile("dsb sy" ::: "memory");
+  asm volatile ("dsb sy" ::: "memory");
 
   // Keep priority group unchanged
   group->AIRCR =
       VECTKEY(0x05fa) | (group->AIRCR & PRIGROUP.kMask) | keyed::SYSRESETREQ(1);
 
   // Ensure completion of memory access
-  asm volatile("dsb sy" ::: "memory");
+  asm volatile ("dsb sy" ::: "memory");
 
   // Wait until reset
   while (true) {
