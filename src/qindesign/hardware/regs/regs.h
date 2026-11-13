@@ -174,7 +174,7 @@ class Reg {
   // include any bits from AssignSet.
   [[gnu::always_inline]]
   constexpr R operator()(const R val) const {
-    return (val << Shift) & kMask;
+    return static_cast<R>((val << Shift) & kMask);
   }
 
   // Given a whole register value, returns the extracted field. This is similar
@@ -189,7 +189,7 @@ class Reg {
   // of extract().
   [[gnu::always_inline]]
   static constexpr R assign(const R r, const R field) {
-    return (r & ~kMask) | ((field << Shift) & kMask);
+    return static_cast<R>((r & ~kMask) | ((field << Shift) & kMask));
   }
 
  private:
@@ -379,7 +379,7 @@ class RegValue {
   // Returns the masked and shifted version of the given value.
   [[gnu::always_inline]]
   constexpr R operator()(const R val) const {
-    return (val << Shift) & kMask;
+    return static_cast<R>((val << Shift) & kMask);
   }
 
   // Given a whole register value, returns the extracted field. This is similar
@@ -394,7 +394,7 @@ class RegValue {
   // of extract().
   [[gnu::always_inline]]
   static constexpr R assign(const R r, const R field) {
-    return (r & ~kMask) | ((field << Shift) & kMask);
+    return static_cast<R>((r & ~kMask) | ((field << Shift) & kMask));
   }
 };
 
