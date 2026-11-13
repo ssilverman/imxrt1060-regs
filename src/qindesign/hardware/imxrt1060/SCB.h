@@ -621,6 +621,61 @@ constexpr SCB_Reg<regs::constify(&SCB_Layout::ABFSR), 1, 1> DTCM;      // Asynch
 constexpr SCB_Reg<regs::constify(&SCB_Layout::ABFSR), 1, 0> ITCM;      // Asynchronous fault on ITCM interface.
 }  // namespace ABFSR
 
+inline void dcacheFlush(const void* m, size_t size);
+inline void dcacheDelete(const void* m, size_t size);
+inline void dcacheFlushDelete(const void* m, size_t size);
+
+namespace detail {
+
+class DCacheOps {
+  DCacheOps() = delete;
+
+  friend void SCB::dcacheFlush(const void* m, size_t size);
+  friend void SCB::dcacheDelete(const void* m, size_t size);
+  friend void SCB::dcacheFlushDelete(const void* m, size_t size);
+
+  static constexpr size_t kCacheLineSize = 32;
+
+  // Performs a dcache operation.
+  template <volatile uint32_t SCB_Layout::* Member>
+  [[gnu::always_inline]]
+  static void dcacheOp(const void* const m, const size_t size) {
+    if (size == 0) {
+      return;
+    }
+
+    uint32_t a = reinterpret_cast<uint32_t>(m) & ~(kCacheLineSize - 1);
+    const uint32_t end = reinterpret_cast<uint32_t>(m) + size;
+
+    asm volatile ("dsb sy" ::: "memory");
+
+    do {
+      reinterpret_cast<SCB_Layout*>(kSCB_base)->*Member = a;
+      a += kCacheLineSize;
+    } while (a < end);
+
+    asm volatile ("dsb sy" ::: "memory");
+    asm volatile ("isb sy" ::: "memory");
+  }
+};
+
+}  // namespace detail
+
+[[gnu::always_inline]]
+inline void dcacheFlush(const void* const m, const size_t size) {
+  detail::DCacheOps::dcacheOp<&SCB_Layout::DCCMVAC>(m, size);
+}
+
+[[gnu::always_inline]]
+inline void dcacheDelete(const void* const m, const size_t size) {
+  detail::DCacheOps::dcacheOp<&SCB_Layout::DCIMVAC>(m, size);
+}
+
+[[gnu::always_inline]]
+inline void dcacheFlushDelete(const void* const m, const size_t size) {
+  detail::DCacheOps::dcacheOp<&SCB_Layout::DCCIMVAC>(m, size);
+}
+
 }  // namespace SCB
 
 }  // namespace imxrt1060
