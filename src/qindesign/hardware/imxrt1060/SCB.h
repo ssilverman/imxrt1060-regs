@@ -635,24 +635,38 @@ class DCacheOps {
   friend void SCB::dcacheFlushDelete(const void* m, size_t size);
 
   static constexpr size_t kCacheLineSize = 32;
+  static_assert((kCacheLineSize != 0) &&
+                    ((kCacheLineSize & (kCacheLineSize - 1)) == 0),
+                "Cache line size must be non-zero and 2^n");
 
   // Performs a dcache operation.
   template <volatile uint32_t SCB_Layout::* Member>
   [[gnu::always_inline]]
   static void dcacheOp(const void* const m, const size_t size) {
+    static_assert(sizeof(void*) == sizeof(uint32_t),
+                  "Pointers must be 4 bytes");
+    static_assert(sizeof(size_t) <= sizeof(uint32_t),
+                  "size_t must be <= 4 bytes");
+
+    constexpr size_t kMask = kCacheLineSize - size_t{1};
+
     if (size == 0) {
       return;
     }
 
-    uint32_t a = reinterpret_cast<uint32_t>(m) & ~(kCacheLineSize - 1);
-    const uint32_t end = reinterpret_cast<uint32_t>(m) + size;
+    // This code handles wraparound properly
+
+    const uint32_t addr = reinterpret_cast<uint32_t>(m);
+    const size_t extra = (size & kMask) + size_t{addr & kMask};
+    size_t count = size/kCacheLineSize + (extra + kMask)/kCacheLineSize;
+    uint32_t a = addr & ~uint32_t{kMask};
 
     asm volatile ("dsb sy" ::: "memory");
 
     do {
       reinterpret_cast<SCB_Layout*>(kSCB_base)->*Member = a;
       a += kCacheLineSize;
-    } while (a < end);
+    } while (--count != 0);
 
     asm volatile ("dsb sy" ::: "memory");
     asm volatile ("isb sy" ::: "memory");
