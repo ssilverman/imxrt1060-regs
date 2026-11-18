@@ -124,7 +124,6 @@ static void reboot() {
   USB1::group->USBCMD = 0;  // Disconnect USB
   delay(50);                // Enough time for USB hubs/ports to detect disconnect
 
-  asm volatile ("dsb sy" ::: "memory");
   SCB::AIRCR::systemReset();
 #else
   USB1_USBCMD = 0;  // Disconnect USB
@@ -133,7 +132,6 @@ static void reboot() {
   asm volatile ("dsb sy" ::: "memory");
   SCB_AIRCR = (0x05faU << 16) | (SCB_AIRCR & (0x7U << 8)) | 0x0004U;
       // Keep priority group unchanged
-#endif  // !USE_OLD_WAY
 
   asm volatile ("dsb sy" ::: "memory");
 
@@ -141,6 +139,7 @@ static void reboot() {
   while (true) {
     asm volatile ("nop");
   }
+#endif  // !USE_OLD_WAY
 
 #if (__cplusplus < 202302L)
   __builtin_unreachable();
