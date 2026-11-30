@@ -680,14 +680,32 @@ inline void dcacheFlush(volatile void* const m, const size_t size) {
   detail::DCacheOps::dcacheOp<&SCB_Layout::DCCMVAC>(m, size);
 }
 
+template <typename T>
+[[gnu::always_inline]]
+inline void dcacheFlush(volatile T& t) {
+  dcacheFlush(&t, sizeof(t));
+}
+
 [[gnu::always_inline]]
 inline void dcacheDelete(volatile void* const m, const size_t size) {
   detail::DCacheOps::dcacheOp<&SCB_Layout::DCIMVAC>(m, size);
 }
 
+template <typename T>
+[[gnu::always_inline]]
+inline void dcacheDelete(volatile T& t) {
+  dcacheDelete(&t, sizeof(t));
+}
+
 [[gnu::always_inline]]
 inline void dcacheFlushDelete(volatile void* const m, const size_t size) {
   detail::DCacheOps::dcacheOp<&SCB_Layout::DCCIMVAC>(m, size);
+}
+
+template <typename T>
+[[gnu::always_inline]]
+inline void dcacheFlushDelete(volatile T& t) {
+  dcacheFlushDelete(&t, sizeof(t));
 }
 
 }  // namespace SCB
