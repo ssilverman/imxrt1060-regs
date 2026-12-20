@@ -63,24 +63,24 @@ void setup() {
   while (!Serial && millis() < 4'000) {
     // Wait for Serial
   }
-  printf("Waiting for %gs...\r\n", kStartupDelay);
+  std::printf("Waiting for %gs...\r\n", kStartupDelay);
   delay(static_cast<uint32_t>(kStartupDelay * 1'000));
 
   init_watchdog();
-  printf("Watchdog initialized\r\n");
+  std::printf("Watchdog initialized\r\n");
 
   enable_enet_clocks();
-  printf("ENET enabled\r\n");
+  std::printf("ENET enabled\r\n");
   delay(500);
   disable_enet_clocks();
-  printf("ENET disabled\r\n");
+  std::printf("ENET disabled\r\n");
 
   hasARMCounter = arm_high_resolution_clock_init();
   if (!hasARMCounter) {
-    printf("Error: ARM HRC init\r\n");
+    std::printf("Error: ARM HRC init\r\n");
   }
 
-  printf("Running for %gs...\r\n", kRunTime);
+  std::printf("Running for %gs...\r\n", kRunTime);
 
   mainTimer = 0;
   counterTimer = 0;
@@ -91,13 +91,13 @@ void loop() {
   // Print the cycle count every second
   if (hasARMCounter) {
     if (counterTimer >= 1'000) {
-      printf("%" PRIu32 "\r\n", arm_high_resolution_clock_count());
+      std::printf("%" PRIu32 "\r\n", arm_high_resolution_clock_count());
       counterTimer = 0;
     }
   }
 
   if (mainTimer >= static_cast<uint32_t>(kRunTime * 1'000)) {
-    printf("Rebooting...\r\n");
+    std::printf("Rebooting...\r\n");
     delay(1000);
     reboot();
   }
@@ -203,7 +203,7 @@ static void enable_enet_clocks() {
     // Wait for PLL lock
   }
   CCM_ANALOG_PLL_ENET_CLR = CCM_ANALOG_PLL_ENET_BYPASS;
-  // printf("PLL6 = %08" PRIX32 "h (should be 80202001h)\n", CCM_ANALOG_PLL_ENET);
+  // std::printf("PLL6 = %08" PRIX32 "h (should be 80202001h)\n", CCM_ANALOG_PLL_ENET);
 
   // Configure REFCLK to be driven as output by PLL6 (page 325)
   clearAndSet32(
