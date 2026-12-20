@@ -6,3 +6,8 @@
 // This file is part of the imxrt1060-regs library.
 
 #pragma once
+
+// IWYU pragma: always_keep
+
+// If this ever includes anything, the 'always_keep' could probably be changed
+// to a begin_exports/end_exports block

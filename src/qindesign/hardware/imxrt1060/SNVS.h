@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "qindesign/hardware/regs/regs.h"
+#include "qindesign/hardware/regs/regs.h"  // IWYU pragma: export
 
 // Undefine some Arduino nonsense because of field name conflicts
 #undef PI

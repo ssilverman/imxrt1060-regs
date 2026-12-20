@@ -11,7 +11,7 @@
 
 #include <type_traits>
 
-#include "qindesign/hardware/regs/regs.h"
+#include "qindesign/hardware/regs/regs.h"  // IWYU pragma: export
 
 namespace qindesign {
 namespace hardware {
