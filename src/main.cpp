@@ -4,8 +4,9 @@
 // To use the old way, set this to 1.
 #define USE_OLD_WAY 0
 
+#include <stdint.h>
+
 #include <cinttypes>
-#include <cstdint>
 #include <cstdio>
 #include <utility>
 
