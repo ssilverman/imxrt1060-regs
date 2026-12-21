@@ -622,7 +622,7 @@ constexpr SCB_Reg<regs::constify(&SCB_Layout::ABFSR), 1, 1> DTCM;      // Asynch
 constexpr SCB_Reg<regs::constify(&SCB_Layout::ABFSR), 1, 0> ITCM;      // Asynchronous fault on ITCM interface.
 }  // namespace ABFSR
 
-inline void dcacheFlush(volatile void* m, size_t size);
+inline void dcacheFlush(const volatile void* m, size_t size);
 inline void dcacheDelete(volatile void* m, size_t size);
 inline void dcacheFlushDelete(volatile void* m, size_t size);
 
@@ -631,7 +631,7 @@ namespace detail {
 class DCacheOps {
   DCacheOps() = delete;
 
-  friend void SCB::dcacheFlush(volatile void* m, size_t size);
+  friend void SCB::dcacheFlush(const volatile void* m, size_t size);
   friend void SCB::dcacheDelete(volatile void* m, size_t size);
   friend void SCB::dcacheFlushDelete(volatile void* m, size_t size);
 
@@ -677,8 +677,11 @@ class DCacheOps {
 }  // namespace detail
 
 [[gnu::always_inline]]
-inline void dcacheFlush(volatile void* const m, const size_t size) {
-  detail::DCacheOps::dcacheOp<&SCB_Layout::DCCMVAC>(m, size);
+inline void dcacheFlush(const volatile void* const m, const size_t size) {
+  detail::DCacheOps::dcacheOp<&SCB_Layout::DCCMVAC>(
+      const_cast<volatile void*>(m), size);
+  // Note: The const_cast is valid here because the helper doesn't dereference
+  //       the address
 }
 
 template <typename T>
